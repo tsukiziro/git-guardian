@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GitHub Guardian — Automated GitHub Scheduler & Achievements Bot</title>
+  <meta name="description" content="Automate GitHub commits with a Weekly Calendar, Deep Green Mode, Live Contribution Stats, Multi-Account Support & Profile Achievements directly inside Telegram." />
+  <style>
+    :root {
+      --bg: #070a0f;
+      --surface: #0f141c;
+      --surface-2: #161d27;
+      --border: #273140;
+      --text: #f0f6fc;
+      --muted: #8b949e;
+      --accent: #2ea043;
+      --accent-bright: #39d353;
+      --blue: #58a6ff;
+      --purple: #a371f7;
+      --g0: #161b22;
+      --g1: #0e4429;
+      --g2: #006d32;
+      --g3: #26a641;
+      --g4: #39d353;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html { scroll-behavior: smooth; overflow-x: hidden; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at 15% 0%, rgba(46, 160, 67, 0.12), transparent 35%),
+                  radial-gradient(circle at 85% 15%, rgba(88, 166, 255, 0.1), transparent 35%),
+                  var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .container {
+      width: 100%;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 clamp(14px, 4vw, 28px);
+    }
+
+    /* Navbar */
+    .nav-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(7, 10, 15, 0.8);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(39, 49, 64, 0.7);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      gap: 12px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: -0.3px;
+    }
+
+    .logo-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: rgba(57, 211, 83, 0.14);
+      border: 1px solid rgba(57, 211, 83, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .nav-links a:hover { color: var(--text); }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hamburger {
+      display: none;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .mobile-menu {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px 0 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 11px;
+      font-size: 14px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn:hover { border-color: var(--blue); transform: translateY(-1px); }
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #2ea043, #238636);
+      border-color: rgba(57, 211, 83, 0.5);
+      color: #fff;
+      box-shadow: 0 6px 22px rgba(46, 160, 67, 0.35);
+    }
+
+    .btn-primary:hover {
+      border-color: var(--accent-bright);
+      box-shadow: 0 8px 28px rgba(57, 211, 83, 0.45);
+    }
+
+    .btn-sm { padding: 8px 13px; font-size: 12px; border-radius: 9px; }
+
+    /* Hero */
+    .hero {
+      padding: clamp(28px, 6vw, 60px) 0 36px;
+      text-align: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(57, 211, 83, 0.1);
+      border: 1px solid rgba(57, 211, 83, 0.3);
+      color: var(--accent-bright);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+
+    .dot-pulse {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-bright);
+      box-shadow: 0 0 0 0 rgba(57, 211, 83, 0.7);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(57, 211, 83, 0.7); }
+      70% { box-shadow: 0 0 0 8px rgba(57, 211, 83, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(57, 211, 83, 0); }
+    }
+
+    .hero h1 {
+      margin: 0 auto 14px;
+      max-width: 780px;
+      font-size: clamp(28px, 5.2vw, 52px);
+      font-weight: 800;
+      line-height: 1.12;
+      letter-spacing: -1px;
+    }
+
+    .grad-text {
+      background: linear-gradient(90deg, #39d353, #58a6ff, #a371f7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      margin: 0 auto 24px;
+      max-width: 640px;
+      color: var(--muted);
+      font-size: clamp(14px, 2.1vw, 17px);
+    }
+
+    .hero-cta {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+
+    .banner-frame {
+      max-width: 920px;
+      margin: 0 auto;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+      background: var(--surface);
+    }
+
+    .banner-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* Sections */
+    section { padding: clamp(34px, 5vw, 58px) 0; }
+
+    .sec-head {
+      text-align: center;
+      max-width: 640px;
+      margin: 0 auto 28px;
+    }
+
+    .sec-head h2 {
+      margin: 0 0 8px;
+      font-size: clamp(22px, 3.6vw, 34px);
+      letter-spacing: -0.5px;
+    }
+
+    .sec-head p { margin: 0; color: var(--muted); font-size: 14px; }
+
+    /* Interactive Demo Playground */
+    .demo-shell {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: clamp(14px, 3vw, 24px);
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .panel {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+
+    .muted { color: var(--muted); font-size: 12px; }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .mode-card {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 11px;
+      padding: 10px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mode-card.active {
+      border-color: var(--accent-bright);
+      background: rgba(46, 160, 67, 0.14);
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .cal-day {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 3px;
+      text-align: center;
+      cursor: pointer;
+      background: var(--g0);
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+
+    .cal-day.lvl-1 { background: var(--g1); border-color: #196c2e; }
+    .cal-day.lvl-2 { background: var(--g2); border-color: #2ea043; }
+    .cal-day.lvl-3 { background: var(--g3); border-color: #3fb950; }
+    .cal-day.lvl-4 { background: var(--g4); border-color: #7ee787; color: #051b0b; }
+    .cal-day.selected { outline: 2px solid var(--blue); outline-offset: 1px; transform: translateY(-2px); }
+
+    .cal-day span { display: block; font-size: 11px; font-weight: 700; }
+    .cal-day b { display: block; font-size: 15px; margin-top: 2px; }
+
+    .day-controls {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .step-input {
+      width: 50px;
+      height: 32px;
+      text-align: center;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--accent-bright);
+      font-weight: 800;
+      font-size: 14px;
+      outline: none;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent-bright);
+      margin: 10px 0 4px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip:hover, .chip.active { border-color: var(--blue); color: var(--text); }
+
+    /* Live 12-week heatmap */
+    .hm-scroll { overflow-x: auto; padding-bottom: 6px; }
+    .hm-grid {
+      display: flex;
+      gap: 4px;
+      min-width: max-content;
+    }
+    .hm-col { display: flex; flex-direction: column; gap: 4px; }
+    .hm-cell {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      background: var(--g0);
+      border: 1px solid rgba(255,255,255,0.05);
+      cursor: pointer;
+    }
+    .hm-cell.lvl-1 { background: var(--g1); border-color: #196c2e; }
+    .hm-cell.lvl-2 { background: var(--g2); border-color: #2ea043; }
+    .hm-cell.lvl-3 { background: var(--g3); border-color: #3fb950; }
+    .hm-cell.lvl-4 { background: var(--g4); border-color: #7ee787; }
+
+    .terminal {
+      background: #05070b;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      color: #a5d6ff;
+      line-height: 1.55;
+      overflow-x: auto;
+    }
+
+    /* Feature Grid */
+    .feat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .feat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+
+    .feat-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(88, 166, 255, 0.5);
+    }
+
+    .feat-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: rgba(57, 211, 83, 0.12);
+      border: 1px solid rgba(57, 211, 83, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      margin-bottom: 12px;
+    }
+
+    .feat-card h3 { margin: 0 0 6px; font-size: 15px; }
+    .feat-card p { margin: 0; color: var(--muted); font-size: 13px; }
+
+    /* Achievements Interactive Grid */
+    .ach-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+
+    .ach-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 14px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .ach-item:hover { border-color: var(--blue); transform: translateY(-2px); }
+    .ach-item.unlocked {
+      border-color: var(--accent-bright);
+      background: rgba(46, 160, 67, 0.12);
+    }
+
+    .ach-emoji { font-size: 26px; margin-bottom: 6px; display: block; }
+    .ach-name { font-size: 12px; font-weight: 700; display: block; }
+    .ach-status { font-size: 11px; color: var(--muted); margin-top: 3px; display: block; }
+    .ach-item.unlocked .ach-status { color: var(--accent-bright); font-weight: 700; }
+
+    /* Steps + FAQ */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .step-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 18px;
+    }
+
+    .step-num {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--accent-bright);
+      background: rgba(57, 211, 83, 0.12);
+      border: 1px solid rgba(57, 211, 83, 0.3);
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    details.faq-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+    }
+
+    details.faq-item summary {
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 14px;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    details.faq-item p {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    /* Footer CTA */
+    .cta-box {
+      background: linear-gradient(135deg, rgba(46, 160, 67, 0.16), rgba(88, 166, 255, 0.12));
+      border: 1px solid rgba(57, 211, 83, 0.35);
+      border-radius: 20px;
+      padding: clamp(24px, 5vw, 44px) 20px;
+      text-align: center;
+    }
+
+    footer {
+      padding: 26px 0 36px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      border-top: 1px solid var(--border);
+      margin-top: 32px;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 900px) {
+      .demo-shell { grid-template-columns: 1fr; }
+      .feat-grid { grid-template-columns: 1fr 1fr; }
+      .ach-grid { grid-template-columns: repeat(2, 1fr); }
+      .steps-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 680px) {
+      .nav-links, .nav-desktop-cta { display: none; }
+      .hamburger { display: inline-flex; align-items: center; justify-content: center; }
+      .feat-grid { grid-template-columns: 1fr; }
+      .cal-grid { gap: 4px; }
+      .cal-day { padding: 6px 2px; border-radius: 8px; }
+      .cal-day span { font-size: 10px; }
+      .cal-day b { font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <header class="nav-wrap">
+    <div class="container">
+      <nav class="nav">
+        <a href="#" class="logo">
+          <span class="logo-badge">🐙</span>
+          <span>GitHub Guardian</span>
+        </a>
+        <div class="nav-links">
+          <a href="#demo">Live Demo</a>
+          <a href="#features">Features</a>
+          <a href="#achievements">Achievements</a>
+          <a href="#faq">FAQ</a>
+        </div>
+        <div class="nav-actions">
+          <a href="https://t.me/githubmoniterobot" target="_blank" class="btn btn-primary btn-sm nav-desktop-cta">🚀 Launch Bot</a>
+          <button type="button" class="hamburger" onclick="toggleMobileMenu()" aria-label="Toggle Menu">☰</button>
+        </div>
+      </nav>
+      <div id="mobileMenu" class="mobile-menu">
+        <a href="#demo" onclick="toggleMobileMenu(false)">🎮 Interactive Demo</a>
+        <a href="#features" onclick="toggleMobileMenu(false)">✨ Features</a>
+        <a href="#achievements" onclick="toggleMobileMenu(false)">🏆 Achievements</a>
+        <a href="#faq" onclick="toggleMobileMenu(false)">❓ FAQ</a>
+        <a href="https://t.me/githubmoniterobot" target="_blank" style="background:var(--accent); color:#fff; text-align:center;">🚀 Open @githubmoniterobot</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="pill"><span class="dot-pulse"></span> Live on Telegram • Mini App Ready</div>
+      <h1>Automate Your GitHub Activity <span class="grad-text">Right Inside Telegram</span></h1>
+      <p>
+        Schedule smart weekly commits with Auto-Shuffle, run Deep Green Mode (24/day), track live streaks & heatmaps, manage 2 GitHub accounts, and unlock 10 GitHub profile badges—all from one sleek Telegram Mini App.
+      </p>
+      <div class="hero-cta">
+        <a href="https://t.me/githubmoniterobot" target="_blank" class="btn btn-primary">🚀 Launch @githubmoniterobot</a>
+        <a href="#demo" class="btn">🎮 Try Interactive Demo</a>
+      </div>
+      <div class="banner-frame">
+        <img src="assets/public_banner.jpg" alt="GitHub Guardian Banner" />
+      </div>
+    </section>
+
+    <!-- Interactive Live Playground -->
+    <section id="demo">
+      <div class="sec-head">
+        <h2>🎮 Interactive Mini App Playground</h2>
+        <p>Test the Weekly Calendar, Auto-Shuffle, Deep Green Mode, and live contribution graph right here.</p>
+      </div>
+
+      <div class="demo-shell">
+        <!-- Left: Controls -->
+        <div class="panel">
+          <div class="panel-title">
+            <span>⚙️ Schedule Mode</span>
+            <span class="muted" id="demoTotalBadge">26 commits / week</span>
+          </div>
+
+          <div class="mode-switch">
+            <button type="button" class="mode-card active" id="demoModeWeekly" onclick="setDemoMode('weekly')">
+              <strong style="display:block; font-size:13px;">📆 Weekly Schedule</strong>
+              <span class="muted">Custom Mon–Sun plan</span>
+            </button>
+            <button type="button" class="mode-card" id="demoModeDeep" onclick="setDemoMode('deep')">
+              <strong style="display:block; font-size:13px;">🟢 Deep Green Mode</strong>
+              <span class="muted">24 commits / day</span>
+            </button>
+          </div>
+
+          <div id="demoWeeklyControls">
+            <div class="cal-grid" id="demoCalGrid"></div>
+
+            <div class="day-controls">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <div>
+                  <div style="font-weight:700; font-size:13px;" id="demoDayLabel">Monday</div>
+                  <div class="muted">Tap any day above to customize</div>
+                </div>
+                <div class="stepper">
+                  <button type="button" class="step-btn" onclick="stepDemoDay(-1)">−</button>
+                  <input type="number" id="demoDayInput" class="step-input" min="0" max="50" value="3" oninput="onDemoInput(this.value)" />
+                  <button type="button" class="step-btn" onclick="stepDemoDay(1)">+</button>
+                </div>
+              </div>
+              <input type="range" id="demoSlider" min="0" max="30" value="3" oninput="onDemoInput(this.value)" />
+            </div>
+
+            <div class="chips">
+              <button type="button" class="chip" onclick="applyDemoPreset('light')">Light (14/wk)</button>
+              <button type="button" class="chip" onclick="applyDemoPreset('balanced')">Balanced (35/wk)</button>
+              <button type="button" class="chip" onclick="applyDemoPreset('pro')">Pro (55/wk)</button>
+              <button type="button" class="chip" style="border-color:rgba(57,211,83,0.45); color:var(--accent-bright);" onclick="shuffleDemoWeek()">🔀 Shuffle Week</button>
+            </div>
+          </div>
+
+          <div id="demoDeepControls" class="hidden" style="background:rgba(57,211,83,0.08); border:1px solid rgba(57,211,83,0.3); border-radius:12px; padding:14px;">
+            <div style="font-weight:700; color:var(--accent-bright); margin-bottom:4px;">🟢 Deep Green Mode Active (24/day)</div>
+            <div class="muted">Pushes 1 commit every 60 minutes. Weekly Schedule and Deep Green Mode can be started or stopped independently inside the Mini App!</div>
+          </div>
+        </div>
+
+        <!-- Right: Live Preview -->
+        <div class="panel" style="display:flex; flex-direction:column; justify-content:space-between; gap:14px;">
+          <div>
+            <div class="panel-title">
+              <span>📊 Live 12-Week Graph Preview</span>
+              <span class="muted" id="demoHmTip">Tap any square</span>
+            </div>
+            <div class="hm-scroll">
+              <div class="hm-grid" id="demoHeatmap"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="panel-title" style="margin-bottom:8px;">
+              <span>💬 Rotating Commit Log Preview</span>
+              <button type="button" class="chip" onclick="nextCommitSample()">🔄 Next Commit</button>
+            </div>
+            <div class="terminal" id="demoTerminal"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section id="features">
+      <div class="sec-head">
+        <h2>✨ Built for Developers</h2>
+        <p>Everything runs cleanly from Telegram's Mini App without touching your personal code repositories.</p>
+      </div>
+
+      <div class="feat-grid">
+        <div class="feat-card">
+          <div class="feat-icon">📆</div>
+          <h3>Independent Modes</h3>
+          <p>Run <b>Weekly Schedule</b> and <b>Deep Green Mode (24/day)</b> independently—stop one without stopping the other, or stop both anytime.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon">🔀</div>
+          <h3>Auto-Shuffle Weekly</h3>
+          <p>Automatically rotates your <code>Mon–Sun</code> commit counts at the end of every week so your GitHub graph stays organic.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon">👥</div>
+          <h3>Multi-Account (Max 2)</h3>
+          <p>Connect up to 2 GitHub accounts under one Telegram ID, switch in 1 tap, and run isolated schedules simultaneously.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon">📊</div>
+          <h3>Live Streaks & Heatmap</h3>
+          <p>View your GitHub current/longest streak, 20-week contribution graph, and today's completed vs. pending commits.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon">💬</div>
+          <h3>Rotating Messages & Logs</h3>
+          <p>Rotate multiple realistic commit messages and append custom changelog lines with dynamic timestamps.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon">🛡️</div>
+          <h3>Fernet AES-128 Security</h3>
+          <p>All OAuth & PAT tokens are encrypted at rest, PAT messages auto-delete, and schedules auto-recover if you change Telegram IDs.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Achievements Interactive -->
+    <section id="achievements">
+      <div class="sec-head">
+        <h2>🏆 10 Free GitHub Profile Badges</h2>
+        <p>Click <b>Simulate Unlock All</b> or tap any badge below to see how the dedicated Mini App unlocker works.</p>
+      </div>
+
+      <div style="text-align:center; margin-bottom:16px;">
+        <button type="button" class="btn btn-primary" id="simAchBtn" onclick="simulateAchievements()">⚡ Simulate Unlock All</button>
+      </div>
+
+      <div class="ach-grid" id="achGrid"></div>
+    </section>
+
+    <!-- Quick Start -->
+    <section>
+      <div class="sec-head">
+        <h2>⚡ Get Started in 30 Seconds</h2>
+      </div>
+      <div class="steps-grid">
+        <div class="step-card">
+          <span class="step-num">STEP 1</span>
+          <h3 style="margin:0 0 6px; font-size:15px;">Open @githubmoniterobot</h3>
+          <p class="muted" style="margin:0;">Start the bot on Telegram and connect your GitHub via OAuth 2.0 or Personal Access Token.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">STEP 2</span>
+          <h3 style="margin:0 0 6px; font-size:15px;">Launch Scheduler Mini App</h3>
+          <p class="muted" style="margin:0;">Pick an existing repo or create a new Public/Private repo, set your Weekly Calendar or Deep Green Mode.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">STEP 3</span>
+          <h3 style="margin:0 0 6px; font-size:15px;">Track Live Stats & Badges</h3>
+          <p class="muted" style="margin:0;">Monitor streaks, today's pending/completed commits, and unlock profile achievements anytime.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq">
+      <div class="sec-head">
+        <h2>❓ Frequently Asked Questions</h2>
+      </div>
+
+      <details class="faq-item">
+        <summary>Does it touch my real or work repositories? <span>+</span></summary>
+        <p>No. You choose a dedicated repository (existing or newly created Public/Private repo) for scheduled commits and a separate repo for achievements—your personal projects remain untouched.</p>
+      </details>
+
+      <details class="faq-item">
+        <summary>How are my GitHub tokens protected? <span>+</span></summary>
+        <p>All OAuth and Personal Access Tokens are encrypted at rest with Fernet (AES-128-CBC), PAT messages are deleted immediately from chat, and Mini App requests are verified using Telegram HMAC-SHA256 signatures.</p>
+      </details>
+
+      <details class="faq-item">
+        <summary>What happens if I switch Telegram accounts? <span>+</span></summary>
+        <p>When you log in with the same GitHub account on a new Telegram ID, your existing schedules and commit history automatically migrate to your new Telegram account.</p>
+      </details>
+    </section>
+
+    <!-- Final CTA -->
+    <section>
+      <div class="cta-box">
+        <h2 style="margin:0 0 8px; font-size:clamp(22px, 4vw, 32px);">Ready to Automate Your GitHub?</h2>
+        <p class="muted" style="max-width:500px; margin:0 auto 20px; font-size:14px;">Open GitHub Guardian on Telegram and set up your first schedule in under a minute.</p>
+        <a href="https://t.me/githubmoniterobot" target="_blank" class="btn btn-primary">🚀 Open @githubmoniterobot</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      🐙 <strong>GitHub Guardian</strong> • Official Bot: <a href="https://t.me/githubmoniterobot" target="_blank" style="color:var(--blue);">@githubmoniterobot</a>
+    </div>
+  </footer>
+
+  <script>
+    const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+    const FULL_DAYS = {
+      Mon: "Monday", Tue: "Tuesday", Wed: "Wednesday",
+      Thu: "Thursday", Fri: "Friday", Sat: "Saturday", Sun: "Sunday"
+    };
+
+    const demo = {
+      mode: "weekly",
+      selectedDay: "Mon",
+      plan: { Mon: 3, Tue: 5, Wed: 4, Thu: 2, Fri: 6, Sat: 4, Sun: 2 },
+      msgIdx: 0,
+      commitCount: 41,
+    };
+
+    const SAMPLE_MSGS = [
+      "docs: update daily development notes",
+      "chore: sync project progress log",
+      "feat: log engineering milestone",
+      "refactor: clean up activity tracker"
+    ];
+
+    const BADGES = [
+      { icon: "🚀", name: "Quickdraw", desc: "Close issue < 5m" },
+      { icon: "🤠", name: "YOLO", desc: "Merge PR no review" },
+      { icon: "👥", name: "Pair Extraordinaire", desc: "Co-authored commit" },
+      { icon: "🧠", name: "Galaxy Brain", desc: "Accepted Q&A answer" },
+      { icon: "🦈", name: "Pull Shark", desc: "Merged multiple PRs" },
+      { icon: "❤️", name: "Heart on Sleeve", desc: "10+ ❤️ reactions" },
+      { icon: "👀", name: "Public Sighting", desc: "Public repo mention" },
+      { icon: "💬", name: "First Interaction", desc: "Issue comment" },
+      { icon: "🌱", name: "Open Source Heart", desc: "Hacktoberfest PR" },
+      { icon: "🌐", name: "GitHub Pages", desc: "Live site deploy" },
+    ];
+
+    function toggleMobileMenu(force) {
+      const m = document.getElementById("mobileMenu");
+      m.classList.toggle("open", typeof force === "boolean" ? force : !m.classList.contains("open"));
+    }
+
+    function lvlClass(c) {
+      if (c <= 0) return "";
+      if (c <= 2) return "lvl-1";
+      if (c <= 5) return "lvl-2";
+      if (c <= 10) return "lvl-3";
+      return "lvl-4";
+    }
+
+    function setDemoMode(mode) {
+      demo.mode = mode;
+      document.getElementById("demoModeWeekly").classList.toggle("active", mode === "weekly");
+      document.getElementById("demoModeDeep").classList.toggle("active", mode === "deep");
+      document.getElementById("demoWeeklyControls").classList.toggle("hidden", mode !== "weekly");
+      document.getElementById("demoDeepControls").classList.toggle("hidden", mode !== "deep");
+      renderDemo();
+    }
+
+    function selectDemoDay(d) {
+      demo.selectedDay = d;
+      renderDemo();
+    }
+
+    function stepDemoDay(delta) {
+      const cur = demo.plan[demo.selectedDay] || 0;
+      demo.plan[demo.selectedDay] = Math.max(0, Math.min(50, cur + delta));
+      renderDemo();
+    }
+
+    function onDemoInput(val) {
+      const n = Math.max(0, Math.min(50, parseInt(val || 0, 10) || 0));
+      demo.plan[demo.selectedDay] = n;
+      renderDemo();
+    }
+
+    function applyDemoPreset(name) {
+      const presets = {
+        light: { Mon: 2, Tue: 2, Wed: 2, Thu: 2, Fri: 2, Sat: 2, Sun: 2 },
+        balanced: { Mon: 5, Tue: 5, Wed: 5, Thu: 5, Fri: 5, Sat: 5, Sun: 5 },
+        pro: { Mon: 8, Tue: 10, Wed: 10, Thu: 8, Fri: 10, Sat: 5, Sun: 4 },
+      };
+      demo.plan = { ...presets[name] };
+      renderDemo();
+    }
+
+    function shuffleDemoWeek() {
+      const vals = DAYS.map(d => demo.plan[d]);
+      for (let i = vals.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [vals[i], vals[j]] = [vals[j], vals[i]];
+      }
+      DAYS.forEach((d, i) => { demo.plan[d] = vals[i]; });
+      renderDemo();
+    }
+
+    function renderDemo() {
+      const total = demo.mode === "deep"
+        ? 168
+        : DAYS.reduce((a, d) => a + (demo.plan[d] || 0), 0);
+      document.getElementById("demoTotalBadge").textContent = `${total} commits / week`;
+
+      const cal = document.getElementById("demoCalGrid");
+      cal.innerHTML = DAYS.map(d => {
+        const c = demo.plan[d] || 0;
+        return `
+          <div class="cal-day ${lvlClass(c)} ${d === demo.selectedDay ? "selected" : ""}" onclick="selectDemoDay('${d}')">
+            <span>${d}</span>
+            <b>${c}</b>
+          </div>
+        `;
+      }).join("");
+
+      const curVal = demo.plan[demo.selectedDay] || 0;
+      document.getElementById("demoDayLabel").textContent = FULL_DAYS[demo.selectedDay];
+      document.getElementById("demoDayInput").value = curVal;
+      document.getElementById("demoSlider").value = Math.min(30, curVal);
+
+      // 12-week heatmap
+      const hm = document.getElementById("demoHeatmap");
+      let cols = "";
+      for (let w = 0; w < 12; w++) {
+        let cells = "";
+        for (const d of DAYS) {
+          const c = demo.mode === "deep" ? 24 : (demo.plan[d] || 0);
+          cells += `<div class="hm-cell ${lvlClass(c)}" onclick="document.getElementById('demoHmTip').textContent='Week ${w+1} ${d}: ${c} commits'"></div>`;
+        }
+        cols += `<div class="hm-col">${cells}</div>`;
+      }
+      hm.innerHTML = cols;
+      renderTerminal();
+    }
+
+    function nextCommitSample() {
+      demo.msgIdx = (demo.msgIdx + 1) % SAMPLE_MSGS.length;
+      demo.commitCount += 1;
+      renderTerminal();
+    }
+
+    function renderTerminal() {
+      const msg = SAMPLE_MSGS[demo.msgIdx];
+      const ts = new Date().toISOString().replace("T", " ").slice(0, 19) + " UTC";
+      document.getElementById("demoTerminal").innerHTML =
+        `<span style="color:#8b949e;"># File: ACTIVITY.md</span><br>` +
+        `<span style="color:#39d353;">+ [${ts}]</span> ${msg} <span style="color:#d29922;">(#${demo.commitCount})</span><br>` +
+        `<span style="color:#8b949e;">git commit -m "${msg} (${ts})"</span>`;
+    }
+
+    function renderBadges(unlockedCount = 0) {
+      const grid = document.getElementById("achGrid");
+      grid.innerHTML = BADGES.map((b, i) => {
+        const isUnlocked = i < unlockedCount;
+        return `
+          <div class="ach-item ${isUnlocked ? "unlocked" : ""}" onclick="this.classList.toggle('unlocked'); this.querySelector('.ach-status').textContent = this.classList.contains('unlocked') ? '✅ Unlocked' : '${b.desc}'">
+            <span class="ach-emoji">${b.icon}</span>
+            <span class="ach-name">${b.name}</span>
+            <span class="ach-status">${isUnlocked ? "✅ Unlocked" : b.desc}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function simulateAchievements() {
+      const btn = document.getElementById("simAchBtn");
+      btn.disabled = true;
+      let count = 0;
+      renderBadges(0);
+      const timer = setInterval(() => {
+        count++;
+        renderBadges(count);
+        btn.textContent = `⚡ Unlocking... (${count}/${BADGES.length})`;
+        if (count >= BADGES.length) {
+          clearInterval(timer);
+          btn.disabled = false;
+          btn.textContent = "🎉 All 10 Unlocked! (Tap to Replay)";
+        }
+      }, 220);
+    }
+
+    renderDemo();
+    renderBadges(0);
+  </script>
+</body>
+</html>
